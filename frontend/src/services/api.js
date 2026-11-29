@@ -3,16 +3,16 @@ import axios from 'axios';
 // Using relative '/api' route allows Vite to proxy requests seamlessly
 // whether accessed from localhost, local Wi-Fi, or a global public tunnel across different networks!
 const getApiBaseUrl = () => {
-  const envUrl = import.meta.env.VITE_API_URL;
-  if (envUrl && !envUrl.includes('cognitivedoc-ai.onrender.com')) {
-    return envUrl;
-  }
   // In development (localhost), Vite proxies '/api' to local backend
   if (import.meta.env.DEV) {
     return '/api';
   }
+  const envUrl = import.meta.env.VITE_API_URL;
+  if (envUrl) {
+    return envUrl;
+  }
   // In production (Vercel), default directly to live Render backend
-  return 'https://cognitivedoc-ai-5g3x.onrender.com/api';
+  return 'https://cognitivedoc-ai.onrender.com/api';
 };
 
 const API_BASE_URL = getApiBaseUrl();
