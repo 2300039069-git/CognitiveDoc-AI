@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, Search, HelpCircle, Shield, Cpu, Lock, Sparkles } from 'lucide-react';
+import { ChevronDown, Search, HelpCircle } from 'lucide-react';
 import PublicNavbar from '../../components/layout/PublicNavbar';
 import PublicFooter from '../../components/layout/PublicFooter';
 
@@ -50,31 +50,31 @@ export default function FAQPage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200">
       <PublicNavbar />
 
       {/* Header Banner */}
-      <section className="py-20 bg-gradient-to-b from-brand-950/30 via-slate-950 to-slate-950 border-b border-slate-800">
+      <section className="py-20 bg-gradient-to-b from-brand-50 via-slate-50 to-slate-50 dark:from-brand-950/30 dark:via-slate-950 dark:to-slate-950 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-          <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-500/10 border border-brand-500/20 text-brand-400">
+          <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-500/10 border border-brand-500/20 text-brand-600 dark:text-brand-400">
             Frequently Asked Questions
           </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-white">
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white">
             Answers to Common Inquiries
           </h1>
-          <p className="text-slate-300 max-w-2xl mx-auto text-base sm:text-lg">
+          <p className="text-slate-600 dark:text-slate-300 max-w-2xl mx-auto text-base sm:text-lg">
             Everything you need to know about our local NLP architecture, privacy guarantees, and summarization pipelines.
           </p>
 
           {/* Search Box */}
           <div className="max-w-xl mx-auto pt-6 relative">
-            <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+            <Search className="w-5 h-5 text-slate-400 absolute left-4 top-[calc(50%+12px)] -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search FAQ questions..."
-              className="w-full pl-12 pr-4 py-3.5 bg-slate-900 border border-slate-800 rounded-2xl text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all shadow-xl"
+              className="w-full pl-12 pr-4 py-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all shadow-lg dark:shadow-xl"
             />
           </div>
         </div>
@@ -92,7 +92,7 @@ export default function FAQPage() {
                 className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
                   activeCategory === cat
                     ? 'bg-brand-600 text-white shadow-md shadow-brand-600/30'
-                    : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+                    : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
                 {cat}
@@ -109,8 +109,8 @@ export default function FAQPage() {
                   key={idx}
                   className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
                     isOpen
-                      ? 'bg-slate-900/90 border-brand-500/40 shadow-lg shadow-brand-500/5'
-                      : 'bg-slate-900/40 border-slate-800/80 hover:border-slate-700'
+                      ? 'bg-white dark:bg-slate-900/90 border-brand-500/40 shadow-lg shadow-brand-500/5'
+                      : 'bg-white/70 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   <button
@@ -118,16 +118,16 @@ export default function FAQPage() {
                     className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4"
                   >
                     <div className="flex items-center gap-3">
-                      <HelpCircle className={`w-5 h-5 min-w-[20px] ${isOpen ? 'text-brand-400' : 'text-slate-500'}`} />
-                      <span className="text-sm sm:text-base font-bold text-white">{faq.q}</span>
+                      <HelpCircle className={`w-5 h-5 min-w-[20px] ${isOpen ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500'}`} />
+                      <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">{faq.q}</span>
                     </div>
-                    <ChevronDown className={`w-5 h-5 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180 text-brand-400' : ''}`} />
+                    <ChevronDown className={`w-5 h-5 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180 text-brand-600 dark:text-brand-400' : ''}`} />
                   </button>
 
                   {isOpen && (
-                    <div className="px-5 pb-6 sm:px-6 sm:pb-6 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-800/60 pt-4 pl-12">
+                    <div className="px-5 pb-6 sm:px-6 sm:pb-6 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/80 dark:border-slate-800/60 pt-4 pl-12">
                       <p>{faq.a}</p>
-                      <span className="inline-block mt-3 px-2.5 py-1 rounded text-[11px] font-semibold bg-slate-800 text-slate-400">
+                      <span className="inline-block mt-3 px-2.5 py-1 rounded text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                         Category: {faq.category}
                       </span>
                     </div>
@@ -137,8 +137,8 @@ export default function FAQPage() {
             })}
 
             {filteredFaqs.length === 0 && (
-              <div className="text-center py-12 text-slate-400 space-y-2">
-                <p className="text-base font-medium text-slate-300">No matching questions found.</p>
+              <div className="text-center py-12 text-slate-500 dark:text-slate-400 space-y-2">
+                <p className="text-base font-medium text-slate-700 dark:text-slate-300">No matching questions found.</p>
                 <p className="text-xs">Try adjusting your search terms or filter category.</p>
               </div>
             )}

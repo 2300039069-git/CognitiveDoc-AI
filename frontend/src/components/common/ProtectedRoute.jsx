@@ -9,7 +9,7 @@ export function ProtectedRoute({ children }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-slate-400 gap-3">
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center text-slate-600 dark:text-slate-400 gap-3 transition-colors duration-200">
         <Loader2 className="w-8 h-8 text-brand-500 animate-spin" />
         <p className="text-sm font-medium">Validating security session...</p>
       </div>
@@ -29,7 +29,7 @@ export function AdminRoute({ children }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-slate-400 gap-3">
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center text-slate-600 dark:text-slate-400 gap-3 transition-colors duration-200">
         <Loader2 className="w-8 h-8 text-amber-500 animate-spin" />
         <p className="text-sm font-medium">Verifying administrator credentials...</p>
       </div>

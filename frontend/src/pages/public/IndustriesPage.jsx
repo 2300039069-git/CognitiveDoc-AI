@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   ArrowRight,
   ShieldAlert,
-  FileCheck2,
   Sparkles
 } from 'lucide-react';
 import PublicNavbar from '../../components/layout/PublicNavbar';
@@ -104,19 +103,19 @@ export default function IndustriesPage() {
   const Icon = selected.icon;
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200">
       <PublicNavbar />
 
       {/* Header Banner */}
-      <section className="py-20 bg-gradient-to-b from-brand-950/30 via-slate-950 to-slate-950 border-b border-slate-800">
+      <section className="py-20 bg-gradient-to-b from-brand-50 via-slate-50 to-slate-50 dark:from-brand-950/30 dark:via-slate-950 dark:to-slate-950 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-          <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-500/10 border border-brand-500/20 text-brand-400">
+          <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-500/10 border border-brand-500/20 text-brand-600 dark:text-brand-400">
             Tailored Industry Solutions
           </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-white">
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white">
             Specialized AI Intelligence for High-Stakes Domains
           </h1>
-          <p className="text-slate-300 max-w-2xl mx-auto text-base sm:text-lg">
+          <p className="text-slate-600 dark:text-slate-300 max-w-2xl mx-auto text-base sm:text-lg">
             See how CognitiveDoc delivers domain-specific accuracy, auditable citations, and compliance across your industry.
           </p>
         </div>
@@ -137,7 +136,7 @@ export default function IndustriesPage() {
                   className={`flex items-center gap-2.5 px-5 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
                     isSelected
                       ? 'bg-brand-600 text-white shadow-lg shadow-brand-600/30 scale-105'
-                      : 'bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800'
+                      : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   <TabIcon className="w-4 h-4" />
@@ -148,17 +147,17 @@ export default function IndustriesPage() {
           </div>
 
           {/* Active Industry Showcase Card */}
-          <div className="glass-panel rounded-3xl p-6 sm:p-10 border-slate-800 space-y-8">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-800">
+          <div className="glass-panel rounded-3xl p-6 sm:p-10 border-slate-200 dark:border-slate-800 space-y-8">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-4">
                 <div className={`w-14 h-14 rounded-2xl bg-gradient-to-tr ${selected.color} p-0.5 shadow-xl`}>
-                  <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-                    <Icon className="w-7 h-7 text-white" />
+                  <div className="w-full h-full bg-white dark:bg-slate-950 rounded-[14px] flex items-center justify-center">
+                    <Icon className="w-7 h-7 text-slate-900 dark:text-white" />
                   </div>
                 </div>
                 <div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-white">{selected.name}</h2>
-                  <p className="text-brand-400 font-semibold text-sm">{selected.headline}</p>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">{selected.name}</h2>
+                  <p className="text-brand-600 dark:text-brand-400 font-semibold text-sm">{selected.headline}</p>
                 </div>
               </div>
 
@@ -173,41 +172,41 @@ export default function IndustriesPage() {
 
             {/* Problem & Solution Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-slate-950/60 rounded-2xl p-6 border border-slate-800/80 space-y-3">
-                <div className="flex items-center gap-2 text-rose-400 text-sm font-bold uppercase tracking-wider">
+              <div className="bg-slate-100/80 dark:bg-slate-950/60 rounded-2xl p-6 border border-slate-200 dark:border-slate-800/80 space-y-3">
+                <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 text-sm font-bold uppercase tracking-wider">
                   <ShieldAlert className="w-4 h-4" />
                   The Industry Bottleneck
                 </div>
-                <p className="text-sm text-slate-300 leading-relaxed">{selected.problem}</p>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{selected.problem}</p>
               </div>
 
-              <div className="bg-slate-950/60 rounded-2xl p-6 border border-brand-500/20 space-y-3">
-                <div className="flex items-center gap-2 text-brand-400 text-sm font-bold uppercase tracking-wider">
+              <div className="bg-brand-50/70 dark:bg-slate-950/60 rounded-2xl p-6 border border-brand-500/25 dark:border-brand-500/20 space-y-3">
+                <div className="flex items-center gap-2 text-brand-600 dark:text-brand-400 text-sm font-bold uppercase tracking-wider">
                   <Sparkles className="w-4 h-4" />
                   CognitiveDoc AI Solution
                 </div>
-                <p className="text-sm text-slate-300 leading-relaxed">{selected.solution}</p>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{selected.solution}</p>
               </div>
             </div>
 
             {/* Live Sample Q&A Grounding Preview */}
-            <div className="bg-slate-950/90 rounded-2xl p-6 border border-slate-800 space-y-4">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <div className="bg-slate-100/80 dark:bg-slate-950/90 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+              <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 Simulated Grounded Q&A Interaction
               </h3>
 
               <div className="space-y-3 font-mono text-xs sm:text-sm">
-                <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200">
-                  <span className="text-brand-400 font-bold">Question: </span>
+                <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200">
+                  <span className="text-brand-600 dark:text-brand-400 font-bold">Question: </span>
                   {selected.sampleQuery}
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-brand-950/30 border border-brand-500/30 text-slate-200 space-y-2">
+                <div className="p-3.5 rounded-xl bg-brand-50 dark:bg-brand-950/30 border border-brand-500/30 text-slate-800 dark:text-slate-200 space-y-2">
                   <div>
-                    <span className="text-emerald-400 font-bold">Answer: </span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">Answer: </span>
                     {selected.sampleAnswer}
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] text-brand-400 font-sans">
+                  <div className="flex items-center gap-2 text-[11px] text-brand-600 dark:text-brand-400 font-sans">
                     <span className="px-2 py-0.5 rounded bg-brand-500/10 border border-brand-500/20">98% Match</span>
                     <span>Citation: Chunk #2 (Verified Grounding)</span>
                   </div>
@@ -217,11 +216,11 @@ export default function IndustriesPage() {
 
             {/* Key Benefits List */}
             <div className="space-y-3">
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider">Domain Advantages</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Domain Advantages</h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {selected.benefits.map((b, idx) => (
-                  <div key={idx} className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-900/50 border border-slate-800 text-xs sm:text-sm text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 min-w-[16px]" />
+                  <div key={idx} className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-100/80 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 dark:text-emerald-400 min-w-[16px]" />
                     <span>{b}</span>
                   </div>
                 ))}

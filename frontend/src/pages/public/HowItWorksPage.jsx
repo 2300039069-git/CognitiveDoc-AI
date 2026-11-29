@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   Upload,
   Layers,
@@ -7,10 +6,7 @@ import {
   Cpu,
   MessageSquare,
   ArrowRight,
-  CheckCircle2,
-  Sparkles,
-  Search,
-  FileCheck
+  CheckCircle2
 } from 'lucide-react';
 import PublicNavbar from '../../components/layout/PublicNavbar';
 import PublicFooter from '../../components/layout/PublicFooter';
@@ -113,19 +109,19 @@ console.log({
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200">
       <PublicNavbar />
 
       {/* Header Banner */}
-      <section className="py-20 bg-gradient-to-b from-brand-950/30 via-slate-950 to-slate-950 border-b border-slate-800">
+      <section className="py-20 bg-gradient-to-b from-brand-50 via-slate-50 to-slate-50 dark:from-brand-950/30 dark:via-slate-950 dark:to-slate-950 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-          <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-500/10 border border-brand-500/20 text-brand-400">
+          <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-500/10 border border-brand-500/20 text-brand-600 dark:text-brand-400">
             Pipeline Architecture
           </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-white">
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white">
             How the Local AI Pipeline Works
           </h1>
-          <p className="text-slate-300 max-w-2xl mx-auto text-base sm:text-lg">
+          <p className="text-slate-600 dark:text-slate-300 max-w-2xl mx-auto text-base sm:text-lg">
             A step-by-step breakdown of how CognitiveDoc ingests, chunks, embeds, summarizes, and grounds enterprise documents.
           </p>
         </div>
@@ -145,15 +141,15 @@ console.log({
                   onClick={() => setActiveStep(idx)}
                   className={`p-4 rounded-2xl border text-left transition-all ${
                     isSelected
-                      ? 'bg-brand-600/10 border-brand-500 text-white shadow-lg shadow-brand-500/10'
-                      : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                      ? 'bg-brand-500/10 border-brand-500 text-slate-900 dark:text-white shadow-lg shadow-brand-500/10'
+                      : 'bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className={`text-xs font-mono font-bold ${isSelected ? 'text-brand-400' : 'text-slate-500'}`}>
+                    <span className={`text-xs font-mono font-bold ${isSelected ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500'}`}>
                       {s.stepNumber}
                     </span>
-                    <StepIcon className={`w-4 h-4 ${isSelected ? 'text-brand-400' : 'text-slate-500'}`} />
+                    <StepIcon className={`w-4 h-4 ${isSelected ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400 dark:text-slate-500'}`} />
                   </div>
                   <p className="text-xs sm:text-sm font-bold truncate">{s.name}</p>
                 </button>
@@ -162,32 +158,32 @@ console.log({
           </div>
 
           {/* Active Step Detailed Card */}
-          <div className="glass-panel rounded-3xl p-6 sm:p-10 border-slate-800">
+          <div className="glass-panel rounded-3xl p-6 sm:p-10 border-slate-200 dark:border-slate-800">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
               {/* Left Explanatory Text */}
               <div className="space-y-6">
                 <div className="flex items-center gap-3">
-                  <span className="text-3xl font-extrabold text-brand-400 font-mono">
+                  <span className="text-3xl font-extrabold text-brand-600 dark:text-brand-400 font-mono">
                     {steps[activeStep].stepNumber}
                   </span>
-                  <div className="h-6 w-px bg-slate-800"></div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <div className="h-6 w-px bg-slate-200 dark:bg-slate-800"></div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {steps[activeStep].name}
                   </span>
                 </div>
 
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
                   {steps[activeStep].headline}
                 </h2>
 
-                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
                   {steps[activeStep].desc}
                 </p>
 
                 <div className="space-y-2.5 pt-2">
                   {steps[activeStep].details.map((d, dIdx) => (
-                    <div key={dIdx} className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-300">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 min-w-[16px]" />
+                    <div key={dIdx} className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 dark:text-emerald-400 min-w-[16px]" />
                       <span>{d}</span>
                     </div>
                   ))}
@@ -197,7 +193,7 @@ console.log({
                   {activeStep > 0 && (
                     <button
                       onClick={() => setActiveStep(activeStep - 1)}
-                      className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700"
+                      className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700"
                     >
                       ← Previous Stage
                     </button>
@@ -215,7 +211,7 @@ console.log({
               </div>
 
               {/* Right Code / Pipeline Simulation Snippet */}
-              <div className="bg-slate-950 rounded-2xl p-5 border border-slate-800/80 shadow-2xl font-mono text-xs sm:text-sm space-y-3">
+              <div className="bg-slate-900 dark:bg-slate-950 rounded-2xl p-5 border border-slate-200 dark:border-slate-800/80 shadow-xl dark:shadow-2xl font-mono text-xs sm:text-sm space-y-3">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-800">
                   <div className="flex items-center gap-2 text-slate-400">
                     <span className="w-2.5 h-2.5 rounded-full bg-brand-400 animate-pulse"></span>
