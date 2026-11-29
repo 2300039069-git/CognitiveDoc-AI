@@ -130,10 +130,11 @@ from fastapi.responses import HTMLResponse
 def view_backend_users_html():
     """Visual HTML table of all registered users on backend."""
     from app.db.models import UserRepository
-    from app.db.mongodb import is_mongo_connected
+    from app.db.database import is_supabase_connected
     users = UserRepository.get_all_users()
-    db_engine = "MongoDB Atlas (NoSQL Cloud)" if is_mongo_connected() else "SQLite 3 (Local Embedded)"
-    db_badge_color = "#10b981" if is_mongo_connected() else "#38bdf8"
+    supabase_ok = is_supabase_connected()
+    db_engine = "Supabase PostgreSQL (Cloud)" if supabase_ok else "Supabase PostgreSQL (Disconnected)"
+    db_badge_color = "#10b981" if supabase_ok else "#f87171"
     
     rows = ""
     for u in users:
@@ -209,14 +210,14 @@ def view_backend_users_html():
 
 @app.get("/api/health")
 def health_check():
-    from app.db.mongodb import is_mongo_connected
-    mongo_status = is_mongo_connected()
+    from app.db.database import is_supabase_connected
+    supabase_status = is_supabase_connected()
     return {
         "status": "online",
         "service": "CognitiveDoc AI Core",
         "version": "2.0.0",
-        "database_engine": "MongoDB Atlas (NoSQL Cloud)" if mongo_status else "SQLite 3 (Local Embedded)",
-        "mongodb_connected": mongo_status,
+        "database_engine": "Supabase PostgreSQL (Cloud)",
+        "supabase_connected": supabase_status,
         "models_status": "Ready",
         "zero_api_keys_required": True
     }

@@ -23,7 +23,5 @@ services:
         value: 587
       - key: SMTP_FROM_NAME
         value: CognitiveDoc AI
-      - key: MONGODB_URI
+      - key: DATABASE_URL
         sync: false
-      - key: MONGODB_DB_NAME
-        value: cognitivedoc_ai

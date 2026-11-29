@@ -188,7 +188,7 @@ def clear_chat_history(doc_id: str, payload: Dict[str, Any] = Depends(get_curren
     from app.db.database import get_db_connection
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("DELETE FROM chat_messages WHERE doc_id = ? AND user_id = ?", (doc_id, user_id))
+    cursor.execute("DELETE FROM chat_messages WHERE doc_id = %s AND user_id = %s", (doc_id, user_id))
     conn.commit()
     conn.close()
     return {"success": True, "message": "Conversation history reset"}

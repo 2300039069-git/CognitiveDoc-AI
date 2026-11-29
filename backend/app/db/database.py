@@ -1,22 +1,102 @@
-import sqlite3
-import json
 import logging
-from typing import List, Dict, Any, Optional
-from datetime import datetime
-from app.core.config import DB_PATH
+from typing import Optional
+import psycopg2
+from psycopg2.pool import ThreadedConnectionPool
+from psycopg2.extras import DictCursor
+from app.core.config import DATABASE_URL
 
 logger = logging.getLogger(__name__)
 
-def get_db_connection() -> sqlite3.Connection:
-    conn = sqlite3.connect(str(DB_PATH))
-    conn.row_factory = sqlite3.Row
-    return conn
+_pool: Optional[ThreadedConnectionPool] = None
+
+
+class _PooledConnection:
+    """Wrapper returning pooled PostgreSQL connections cleanly on .close()."""
+
+    def __init__(self, pool: ThreadedConnectionPool, conn):
+        self._pool = pool
+        self._conn = conn
+        self._closed = False
+
+    def cursor(self, *args, **kwargs):
+        kwargs.setdefault("cursor_factory", DictCursor)
+        return self._conn.cursor(*args, **kwargs)
+
+    def commit(self):
+        return self._conn.commit()
+
+    def rollback(self):
+        return self._conn.rollback()
+
+    def close(self):
+        if not self._closed:
+            self._closed = True
+            try:
+                if not self._conn.closed:
+                    self._conn.rollback()
+            except Exception:
+                pass
+            self._pool.putconn(self._conn)
+
+    def __getattr__(self, name):
+        return getattr(self._conn, name)
+
+
+def _get_pool() -> ThreadedConnectionPool:
+    global _pool
+    if _pool is None:
+        if not DATABASE_URL:
+            raise RuntimeError("DATABASE_URL is not configured. Set your Supabase PostgreSQL connection string in .env.")
+        _pool = ThreadedConnectionPool(
+            minconn=1,
+            maxconn=10,
+            dsn=DATABASE_URL,
+            sslmode="require",
+            connect_timeout=10,
+        )
+        logger.info("Initialized Supabase PostgreSQL connection pool.")
+    return _pool
+
+
+def get_db_connection() -> _PooledConnection:
+    """Get a pooled Supabase PostgreSQL connection."""
+    pool = _get_pool()
+    conn = pool.getconn()
+    # Recover if a pooled connection was dropped remotely
+    try:
+        if conn.closed:
+            pool.putconn(conn, close=True)
+            conn = pool.getconn()
+    except Exception:
+        pool.putconn(conn, close=True)
+        conn = pool.getconn()
+    return _PooledConnection(pool, conn)
+
+
+def is_supabase_connected() -> bool:
+    """Verify live connectivity to Supabase PostgreSQL."""
+    if not DATABASE_URL:
+        return False
+    conn = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT 1")
+        cursor.fetchone()
+        return True
+    except Exception as exc:
+        logger.error(f"Supabase PostgreSQL connectivity check failed: {exc}")
+        return False
+    finally:
+        if conn is not None:
+            conn.close()
+
 
 def init_db():
+    """Initialize all tables and indexes in Supabase PostgreSQL."""
     conn = get_db_connection()
     cursor = conn.cursor()
 
-    # Users Table
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS users (
         id TEXT PRIMARY KEY,
@@ -30,69 +110,66 @@ def init_db():
         created_at TEXT NOT NULL
     )
     """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email))")
 
-    # Documents Table
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS documents (
         id TEXT PRIMARY KEY,
-        user_id TEXT NOT NULL,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         filename TEXT NOT NULL,
         original_name TEXT NOT NULL,
         file_path TEXT NOT NULL,
         file_type TEXT NOT NULL,
-        file_size INTEGER DEFAULT 0,
+        file_size BIGINT DEFAULT 0,
         char_count INTEGER DEFAULT 0,
         word_count INTEGER DEFAULT 0,
         page_count INTEGER DEFAULT 1,
         extracted_text TEXT NOT NULL,
         status TEXT DEFAULT 'processed',
         tags TEXT DEFAULT '[]',
-        uploaded_at TEXT NOT NULL,
-        FOREIGN KEY(user_id) REFERENCES users(id)
+        uploaded_at TEXT NOT NULL
     )
     """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_documents_user_id ON documents (user_id)")
 
-    # Summaries Table
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS summaries (
         id TEXT PRIMARY KEY,
-        doc_id TEXT NOT NULL,
-        user_id TEXT NOT NULL,
+        doc_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         summary_type TEXT NOT NULL,
         length_type TEXT NOT NULL,
         executive_summary TEXT NOT NULL,
         bullet_points TEXT NOT NULL,
         key_takeaways TEXT NOT NULL,
         entities TEXT DEFAULT '[]',
-        confidence_score REAL DEFAULT 0.95,
-        compression_ratio REAL DEFAULT 0.25,
-        reading_time_saved_min REAL DEFAULT 5.0,
+        confidence_score DOUBLE PRECISION DEFAULT 0.95,
+        compression_ratio DOUBLE PRECISION DEFAULT 0.25,
+        reading_time_saved_min DOUBLE PRECISION DEFAULT 5.0,
         model_used TEXT DEFAULT 'Hybrid-TextRank-T5',
         language TEXT DEFAULT 'en',
-        created_at TEXT NOT NULL,
-        FOREIGN KEY(doc_id) REFERENCES documents(id),
-        FOREIGN KEY(user_id) REFERENCES users(id)
+        created_at TEXT NOT NULL
     )
     """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_summaries_doc_id ON summaries (doc_id)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_summaries_user_id ON summaries (user_id)")
 
-    # Chat Messages Table
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS chat_messages (
         id TEXT PRIMARY KEY,
-        doc_id TEXT NOT NULL,
-        user_id TEXT NOT NULL,
+        doc_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         sender TEXT NOT NULL,
         message TEXT NOT NULL,
         citations TEXT DEFAULT '[]',
-        confidence_score REAL DEFAULT 0.92,
-        latency_ms REAL DEFAULT 150.0,
-        created_at TEXT NOT NULL,
-        FOREIGN KEY(doc_id) REFERENCES documents(id),
-        FOREIGN KEY(user_id) REFERENCES users(id)
+        confidence_score DOUBLE PRECISION DEFAULT 0.92,
+        latency_ms DOUBLE PRECISION DEFAULT 150.0,
+        created_at TEXT NOT NULL
     )
     """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_chat_messages_doc_id ON chat_messages (doc_id)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_chat_messages_user_id ON chat_messages (user_id)")
 
-    # Feedback Table
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS feedback (
         id TEXT PRIMARY KEY,
@@ -107,20 +184,18 @@ def init_db():
     )
     """)
 
-    # System Logs / AI Telemetry Table
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS system_logs (
         id TEXT PRIMARY KEY,
         level TEXT NOT NULL,
         module TEXT NOT NULL,
         message TEXT NOT NULL,
-        latency_ms REAL DEFAULT 0.0,
-        memory_mb REAL DEFAULT 0.0,
+        latency_ms DOUBLE PRECISION DEFAULT 0.0,
+        memory_mb DOUBLE PRECISION DEFAULT 0.0,
         created_at TEXT NOT NULL
     )
     """)
 
-    # Password Resets (OTP Verification Codes)
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS password_resets (
         id TEXT PRIMARY KEY,
@@ -131,8 +206,8 @@ def init_db():
         created_at TEXT NOT NULL
     )
     """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_password_resets_email ON password_resets (LOWER(email))")
 
-    # Registration OTP Verification Codes
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS registration_otps (
         id TEXT PRIMARY KEY,
@@ -143,8 +218,8 @@ def init_db():
         created_at TEXT NOT NULL
     )
     """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_registration_otps_email ON registration_otps (LOWER(email))")
 
-    # Email Verifications (Registration Verification Links)
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS email_verifications (
         id TEXT PRIMARY KEY,
@@ -159,12 +234,6 @@ def init_db():
     )
     """)
 
-    # Migrations for existing databases
-    try:
-        cursor.execute("ALTER TABLE summaries ADD COLUMN language TEXT DEFAULT 'en'")
-    except Exception:
-        pass
-
     conn.commit()
     conn.close()
-    logger.info("Database initialized successfully.")
+    logger.info("Supabase PostgreSQL schema initialized successfully.")

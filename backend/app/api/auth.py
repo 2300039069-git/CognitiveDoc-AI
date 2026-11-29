@@ -182,7 +182,7 @@ def verify_registration_otp(req: VerifyRegistrationOTPRequest):
     else:
         role = "user"
     
-    # 3. Create user in database (MongoDB Atlas / SQLite)
+    # 3. Create user in Supabase PostgreSQL database
     user = UserRepository.create_user(
         email=clean_email,
         password_hash=hash_password(req.password),
@@ -232,7 +232,7 @@ def firebase_sync(req: FirebaseSyncRequest):
             }
         }
     
-    # New user: Create directly in MongoDB Atlas
+    # New user: Create directly in Supabase PostgreSQL
     role = "admin" if clean_email in MASTER_ADMIN_EMAILS else "user"
     user = UserRepository.create_user(
         email=clean_email,
@@ -400,37 +400,20 @@ def forgot_password(req: ForgotPasswordRequest, background_tasks: BackgroundTask
 def verify_code(req: VerifyResetCodeRequest):
     clean_email = req.email.lower().strip()
     clean_code = str(req.code).strip()
-    code_candidates = [clean_code]
-    if clean_code.isdigit():
-        code_candidates.append(int(clean_code))
-    
-    # Try MongoDB Atlas
-    from app.db.mongodb import get_mongo_db
-    db = get_mongo_db()
-    if db is not None:
-        try:
-            doc = db.password_resets.find_one({
-                "email": clean_email,
-                "code": {"$in": code_candidates},
-                "used": 0
-            })
-            if doc:
-                return {"valid": True, "message": "Verification code is valid."}
-        except Exception:
-            pass
 
-    # SQLite Fallback
     from app.db.database import get_db_connection
     from datetime import datetime
     now = datetime.utcnow().isoformat()
     conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute(
-        "SELECT id FROM password_resets WHERE email = ? AND code = ? AND used = 0 AND expires_at > ?",
-        (clean_email, clean_code, now)
-    )
-    row = cursor.fetchone()
-    conn.close()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT id FROM password_resets WHERE LOWER(email) = LOWER(%s) AND code = %s AND used = 0 AND expires_at > %s",
+            (clean_email, clean_code, now)
+        )
+        row = cursor.fetchone()
+    finally:
+        conn.close()
     if not row:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

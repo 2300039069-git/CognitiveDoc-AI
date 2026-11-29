@@ -1,6 +1,6 @@
 import os
 import json
-from app.db.database import init_db, get_db_connection
+from app.db.database import init_db
 from app.core.security import hash_password
 from app.db.models import (
     UserRepository, DocumentRepository, SummaryRepository,
@@ -8,12 +8,8 @@ from app.db.models import (
 )
 from app.services.nlp_engine import generate_summary
 
-from app.db.mongodb import init_mongo_indexes, is_mongo_connected
-
 def seed_database():
     init_db()
-    if is_mongo_connected():
-        init_mongo_indexes()
 
     # 1. Seed Master Super Admin
     master_admin = UserRepository.get_by_email("kancharladhanush2003@gmail.com")

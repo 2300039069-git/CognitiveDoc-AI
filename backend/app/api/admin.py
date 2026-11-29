@@ -62,11 +62,11 @@ def get_admin_stats(admin: Dict[str, Any] = Depends(require_admin)):
     cursor.execute("SELECT COUNT(*) FROM chat_messages")
     total_queries = cursor.fetchone()[0]
 
-    cursor.execute("SELECT SUM(file_size) FROM documents")
-    total_storage = cursor.fetchone()[0] or 0
+    cursor.execute("SELECT COALESCE(SUM(file_size), 0) FROM documents")
+    total_storage = int(cursor.fetchone()[0] or 0)
 
-    cursor.execute("SELECT AVG(latency_ms) FROM system_logs WHERE latency_ms > 0")
-    avg_latency = round(cursor.fetchone()[0] or 124.5, 1)
+    cursor.execute("SELECT COALESCE(AVG(latency_ms), 124.5) FROM system_logs WHERE latency_ms > 0")
+    avg_latency = round(float(cursor.fetchone()[0] or 124.5), 1)
 
     conn.close()
 
@@ -100,18 +100,28 @@ def get_admin_stats(admin: Dict[str, Any] = Depends(require_admin)):
 
 @router.get("/database-health")
 def get_database_health(admin: Dict[str, Any] = Depends(require_admin)):
-    from app.db.mongodb import is_mongo_connected, get_mongo_db
-    mongo_ok = is_mongo_connected()
-    db = get_mongo_db()
-    
-    details = {
-        "engine": "MongoDB Atlas NoSQL Cloud" if mongo_ok else "SQLite Local Fallback",
-        "mongodb_connected": mongo_ok,
-        "database_name": db.name if db is not None else "app_data.db",
-        "collections": db.list_collection_names() if db is not None else [],
-        "user_count": db.users.count_documents({}) if db is not None else 0
+    from app.db.database import is_supabase_connected
+    supabase_ok = is_supabase_connected()
+    tables = []
+    user_count = 0
+    if supabase_ok:
+        conn = get_db_connection()
+        try:
+            c = conn.cursor()
+            c.execute("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name")
+            tables = [r[0] for r in c.fetchall()]
+            c.execute("SELECT COUNT(*) FROM users")
+            user_count = int(c.fetchone()[0] or 0)
+        finally:
+            conn.close()
+
+    return {
+        "engine": "Supabase PostgreSQL (Cloud)",
+        "supabase_connected": supabase_ok,
+        "database_name": "postgres",
+        "tables": tables,
+        "user_count": user_count
     }
-    return details
 
 @router.get("/users")
 def list_users(admin: Dict[str, Any] = Depends(require_admin)):
@@ -253,25 +263,13 @@ def submit_feedback(req: FeedbackCreateRequest, payload: Dict[str, Any] = Depend
 @router.get("/active-otps")
 def get_active_otps(admin: Dict[str, Any] = Depends(require_admin)):
     """Returns list of active, unexpired verification OTPs for Super Admin troubleshooting."""
-    from datetime import datetime
-    
-    # 1. MongoDB Atlas
-    from app.db.mongodb import get_mongo_db
-    db = get_mongo_db()
-    if db is not None:
-        try:
-            otps = list(db.registration_otps.find({"used": 0}, {"_id": 0}).sort("created_at", -1).limit(30))
-            resets = list(db.password_resets.find({"used": 0}, {"_id": 0}).sort("created_at", -1).limit(30))
-            return {"registration_otps": otps, "password_resets": resets}
-        except Exception:
-            pass
-    
-    # 2. SQLite Fallback
     conn = get_db_connection()
-    c = conn.cursor()
-    c.execute("SELECT email, code, created_at, expires_at FROM registration_otps WHERE used = 0 ORDER BY created_at DESC LIMIT 30")
-    otps = [dict(row) for row in c.fetchall()]
-    c.execute("SELECT email, code, created_at, expires_at FROM password_resets WHERE used = 0 ORDER BY created_at DESC LIMIT 30")
-    resets = [dict(row) for row in c.fetchall()]
-    conn.close()
-    return {"registration_otps": otps, "password_resets": resets}
+    try:
+        c = conn.cursor()
+        c.execute("SELECT email, code, created_at, expires_at FROM registration_otps WHERE used = 0 ORDER BY created_at DESC LIMIT 30")
+        otps = [dict(row) for row in c.fetchall()]
+        c.execute("SELECT email, code, created_at, expires_at FROM password_resets WHERE used = 0 ORDER BY created_at DESC LIMIT 30")
+        resets = [dict(row) for row in c.fetchall()]
+        return {"registration_otps": otps, "password_resets": resets}
+    finally:
+        conn.close()

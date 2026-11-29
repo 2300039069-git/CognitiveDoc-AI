@@ -14,29 +14,29 @@ def get_user_analytics(payload: Dict[str, Any] = Depends(get_current_user_payloa
     cursor = conn.cursor()
 
     # Document stats
-    cursor.execute("SELECT COUNT(*), SUM(word_count), SUM(page_count), SUM(file_size) FROM documents WHERE user_id = ?", (user_id,))
+    cursor.execute("SELECT COUNT(*), COALESCE(SUM(word_count), 0), COALESCE(SUM(page_count), 0), COALESCE(SUM(file_size), 0) FROM documents WHERE user_id = %s", (user_id,))
     doc_row = cursor.fetchone()
-    total_docs = doc_row[0] or 0
-    total_words = doc_row[1] or 0
-    total_pages = doc_row[2] or 0
-    total_size_bytes = doc_row[3] or 0
+    total_docs = int(doc_row[0] or 0)
+    total_words = int(doc_row[1] or 0)
+    total_pages = int(doc_row[2] or 0)
+    total_size_bytes = int(doc_row[3] or 0)
 
     # Summary stats
-    cursor.execute("SELECT COUNT(*), SUM(reading_time_saved_min), AVG(compression_ratio), AVG(confidence_score) FROM summaries WHERE user_id = ?", (user_id,))
+    cursor.execute("SELECT COUNT(*), COALESCE(SUM(reading_time_saved_min), 0.0), COALESCE(AVG(compression_ratio), 0.25), COALESCE(AVG(confidence_score), 0.94) FROM summaries WHERE user_id = %s", (user_id,))
     sum_row = cursor.fetchone()
-    total_summaries = sum_row[0] or 0
-    time_saved_min = round(sum_row[1] or 0.0, 1)
-    avg_compression = round((sum_row[2] or 0.25) * 100, 1)
-    avg_confidence = round((sum_row[3] or 0.94) * 100, 1)
+    total_summaries = int(sum_row[0] or 0)
+    time_saved_min = round(float(sum_row[1] or 0.0), 1)
+    avg_compression = round(float(sum_row[2] or 0.25) * 100, 1)
+    avg_confidence = round(float(sum_row[3] or 0.94) * 100, 1)
 
     # Chat queries count
-    cursor.execute("SELECT COUNT(*) FROM chat_messages WHERE user_id = ? AND sender = 'user'", (user_id,))
-    chat_queries = cursor.fetchone()[0] or 0
+    cursor.execute("SELECT COUNT(*) FROM chat_messages WHERE user_id = %s AND sender = 'user'", (user_id,))
+    chat_queries = int(cursor.fetchone()[0] or 0)
 
     # File type breakdown
-    cursor.execute("SELECT file_type, COUNT(*) FROM documents WHERE user_id = ? GROUP BY file_type", (user_id,))
+    cursor.execute("SELECT file_type, COUNT(*) FROM documents WHERE user_id = %s GROUP BY file_type", (user_id,))
     file_types_rows = cursor.fetchall()
-    file_type_distribution = [{"name": row[0].upper(), "value": row[1]} for row in file_types_rows]
+    file_type_distribution = [{"name": row[0].upper(), "value": int(row[1])} for row in file_types_rows]
     if not file_type_distribution:
         file_type_distribution = [{"name": "PDF", "value": 1}, {"name": "DOCX", "value": 1}, {"name": "TXT", "value": 1}]
 
@@ -74,15 +74,15 @@ def get_admin_analytics(admin: Dict[str, Any] = Depends(require_admin)):
     cursor = conn.cursor()
 
     cursor.execute("SELECT COUNT(*) FROM documents")
-    total_docs = cursor.fetchone()[0] or 0
+    total_docs = int(cursor.fetchone()[0] or 0)
 
     cursor.execute("SELECT file_type, COUNT(*) FROM documents GROUP BY file_type")
     type_counts = cursor.fetchall()
-    format_distribution = [{"name": row[0].upper(), "value": row[1]} for row in type_counts]
+    format_distribution = [{"name": row[0].upper(), "value": int(row[1])} for row in type_counts]
 
     cursor.execute("SELECT rating, COUNT(*) FROM feedback GROUP BY rating")
     rating_counts = cursor.fetchall()
-    feedback_breakdown = [{"rating": f"{row[0]} Stars", "count": row[1]} for row in rating_counts]
+    feedback_breakdown = [{"rating": f"{row[0]} Stars", "count": int(row[1])} for row in rating_counts]
 
     conn.close()
 

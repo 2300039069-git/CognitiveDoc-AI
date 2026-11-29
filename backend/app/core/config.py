@@ -7,7 +7,6 @@ load_dotenv(BASE_DIR / ".env")
 
 UPLOAD_DIR = BASE_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
-DB_PATH = BASE_DIR / "app_data.db"
 
 SECRET_KEY = os.getenv("SECRET_KEY", "super-secret-capstone-ai-jwt-key-change-in-production-2026")
 ALGORITHM = "HS256"
@@ -55,6 +54,5 @@ OPENROUTER_BASE_URL = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/ap
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b")
 
-# MongoDB Atlas / NoSQL Database Settings
-MONGODB_URI = os.getenv("MONGODB_URI", "")
-MONGODB_DB_NAME = os.getenv("MONGODB_DB_NAME", "cognitivedoc_ai")
+# Supabase PostgreSQL Database Settings
+DATABASE_URL = os.getenv("DATABASE_URL", "")
