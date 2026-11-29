@@ -25,7 +25,7 @@ async def upload_document(
     if file_ext not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Unsupported file type '{file_ext}'. Allowed formats: PDF, DOCX, TXT, MD"
+            detail=f"Unsupported file type '{file_ext}'. Allowed formats: PDF, DOCX, DOC, TXT, MD, PNG, JPG, JPEG, WEBP, BMP, TIFF, GIF"
         )
 
     # Generate unique storage filename

@@ -56,7 +56,12 @@ export default function DocumentLibrary() {
   const filteredDocs = documents.filter(doc => {
     const matchesSearch = doc.original_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (doc.tags && JSON.stringify(doc.tags).toLowerCase().includes(searchQuery.toLowerCase()));
-    const matchesFormat = formatFilter === 'all' || doc.file_type.toLowerCase() === formatFilter.toLowerCase();
+    const ft = (doc.file_type || '').toLowerCase();
+    const matchesFormat =
+      formatFilter === 'all' ||
+      (formatFilter === 'img'
+        ? ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'tiff', 'tif', 'gif'].includes(ft)
+        : ft === formatFilter.toLowerCase());
     return matchesSearch && matchesFormat;
   });
 
@@ -102,7 +107,7 @@ export default function DocumentLibrary() {
         {/* Filters and View Switcher */}
         <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
           <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950/80 border border-slate-200 dark:border-white/10 p-1 rounded-2xl">
-            {['all', 'pdf', 'docx', 'txt'].map((fmt) => (
+            {['all', 'pdf', 'docx', 'txt', 'img'].map((fmt) => (
               <button
                 key={fmt}
                 onClick={() => setFormatFilter(fmt)}

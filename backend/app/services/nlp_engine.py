@@ -505,12 +505,16 @@ def generate_summary_with_llm(text: str, summary_type: str = "abstractive", leng
     lang_code = language.lower().strip() if language else "en"
     lang_name = INDIAN_LANGUAGES.get(lang_code, "English")
 
-    lang_mandate = ""
     if lang_code != "en":
         lang_mandate = (
             f"\n\nCRITICAL LANGUAGE MANDATE: The user's preferred language is {lang_name} ({lang_code}). "
             f"You MUST formulate the executive_summary, every bullet_point, every key_takeaway, and all entities strictly in fluent, natural {lang_name} script ({lang_code}). "
-            f"Do NOT write in English."
+            f"Even if the source document or image text is in another language, translate and write your entire output strictly in {lang_name}."
+        )
+    else:
+        lang_mandate = (
+            "\n\nCRITICAL LANGUAGE MANDATE: Formulate the executive_summary, every bullet_point, every key_takeaway, and all entities strictly in clear English, "
+            "even if the source document or image contains text in another language."
         )
 
     system_prompt = (
